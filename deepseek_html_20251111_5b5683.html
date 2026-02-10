@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RamzTik - منصة الفيديوهات المركزية</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    :root {
+      --primary-color: #ff0050;
+      --secondary-color: #00f2ea;
+      --dark-color: #121212;
+      --light-color: #ffffff;
+      --gray-color: #8a8a8e;
+      --card-bg: #1e1e1e;
+      --shop-color: #ff6b00;
+    }
+
+    body {
+      background: var(--dark-color);
+      color: var(--light-color);
+      overflow-x: hidden;
+    }
+
+    /* الهيدر المحسّن */
+    .header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(18, 18, 18, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 20px;
+    }
+
+    .header-actions i {
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .header-actions i:hover {
+      color: var(--primary-color);
+      transform: scale(1.1);
+    }
+
+    /* حاوية الصفحات الرئيسية */
+    .pages-container {
+      margin-top: 70px;
+      margin-bottom: 70px;
+      min-height: calc(100vh - 140px);
+    }
+
+    .page {
+      display: none;
+      width: 100%;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* صفحة الرئيسية - تحسينات التمرير العمودي */
+    .video-feed {
+      position: relative;
+      height: calc(100vh - 140px);
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    .video-item {
+      position: relative;
+      height: 100vh;
+      scroll-snap-align: start;
+      background: #000;
+    }
+
+    .video-player {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* طبقة التحكم بالفيديو */
+    .video-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.3) 0%,
+        transparent 30%,
+        transparent 70%,
+        rgba(0, 0, 0, 0.5) 100%
+      );
+    }
+
+    .video-info {
+      margin-top: auto;
+      margin-bottom: 80px;
+    }
+
+    .username {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .video-caption {
+      font-size: 16px;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .video-music {
+      font-size: 14px;
+      color: var(--gray-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* الشريط الجانبي للتفاعلات */
+    .interaction-sidebar {
+      position: absolute;
+      right: 20px;
+      bottom: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      z-index: 10;
+    }
+
+    .interaction-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .interaction-btn i {
+      font-size: 28px;
+      margin-bottom: 5px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 50%;
+      padding: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .interaction-btn:hover i {
+      transform: scale(1.2);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .interaction-btn span {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .profile-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid var(--light-color);
+      object-fit: cover;
+    }
+
+    /* شريط التقدم */
+    .progress-container {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      right: 20px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 2px;
+      z-index: 11;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary-color);
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: rgba(18, 18, 18, 0.95);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      padding: 5px 15px;
+      border-radius: 20px;
+    }
+
+    .nav-item.active {
+      color: var(--primary-color);
+    }
+
+    .nav-item.shop.active {
+      color: var(--shop-color);
+    }
+
+    .nav-item i {
+      font-size: 22px;
+      margin-bottom: 2px;
+    }
+
+    .nav-item span {
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .nav-item:hover {
+      transform: translateY(-2px);
+    }
+
+    /* النوافذ المنبثقة */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 25px;
+      width: 90%;
+      max-width: 450px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--light-color);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 5px;
+    }
+
+    /* تحسينات النماذج */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: var(--light-color);
+      font-size: 14px;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    .btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary-color);
+      color: var(--light-color);
+    }
+
+    .btn-primary:hover {
+      background: #e00045;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--light-color);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-shop {
+      background: var(--shop-color);
+      color: var(--light-color);
+    }
+
+    .btn-shop:hover {
+      background: #e05a00;
+      transform: translateY(-2px);
+    }
+
+    /* صفحة المتجر */
+    .shop-page {
+      padding: 10px;
+    }
+
+    .shop-header {
+      padding: 15px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--shop-color), #ff8c00);
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    .shop-categories {
+      display: flex;
+      overflow-x: auto;
+      gap: 10px;
+      padding: 10px 0;
+      margin-bottom: 15px;
+      scrollbar-width: none;
+    }
+
+    .shop-categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .shop-category {
+      background: var(--card-bg);
+      padding: 10px 20px;
+      border-radius: 20px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .shop-category.active {
+      background: var(--shop-color);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 12px;
+    }
+
+    .product-name {
+      font-size: 14px;
+      margin-bottom: 5px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-price {
+      font-weight: 700;
+      color: var(--shop-color);
+      margin-bottom: 8px;
+    }
+
+    .product-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .product-rating {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+    }
+
+    .product-rating i {
+      color: gold;
+    }
+
+    /* صفحة المتابَعين */
+    .following-page {
+      padding: 10px;
+    }
+
+    .following-tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 15px;
+    }
+
+    .following-tab {
+      flex: 1;
+      text-align: center;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .following-tab.active {
+      color: var(--primary-color);
+      border-bottom: 2px solid var(--primary-color);
+    }
+
+    .following-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .following-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 12px;
+      background: var(--card-bg);
+      border-radius: 12px;
+    }
+
+    .following-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .following-info {
+      flex: 1;
+    }
+
+    .following-username {
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .following-name {
+      font-size: 12px;
+      color: var(--gray-color);
+    }
+
+    .following-stats {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .following-stat {
+      font-size: 12px;
+      color: var(--gray-color);
+    }
+
+    .unfollow-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--light-color);
+      border: none;
+      border-radius: 15px;
+      padding: 8px 15px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .unfollow-btn:hover {
+      background: rgba(255, 0, 0, 0.2);
+    }
+
+    /* صفحة الملف الشخصي */
+    .profile-header {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-avatar-large {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid var(--primary-color);
+      object-fit: cover;
+      margin-bottom: 15px;
+    }
+
+    .profile-stats {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px 0;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--gray-color);
+    }
+
+    .profile-tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-tab {
+      flex: 1;
+      text-align: center;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .profile-tab.active {
+      color: var(--primary-color);
+      border-bottom: 2px solid var(--primary-color);
+    }
+
+    /* تأثيرات الحركة */
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .pulse {
+      animation: pulse 0.5s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .slide-in {
+      animation: slideIn 0.3s ease;
+    }
+
+    /* تحسينات التجاوب */
+    @media (max-width: 768px) {
+      .header {
+        padding: 12px 15px;
+      }
+      
+      .logo {
+        font-size: 20px;
+      }
+      
+      .interaction-sidebar {
+        right: 15px;
+        bottom: 120px;
+        gap: 20px;
+      }
+      
+      .interaction-btn i {
+        font-size: 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .video-caption {
+        font-size: 14px;
+      }
+      
+      .username {
+        font-size: 16px;
+      }
+      
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* تحسينات جديدة */
+    .upload-form {
+      padding: 20px;
+    }
+
+    .upload-preview {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      background: #000;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    .upload-area {
+      border: 2px dashed var(--gray-color);
+      border-radius: 10px;
+      padding: 40px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .upload-area:hover {
+      border-color: var(--primary-color);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .upload-area i {
+      font-size: 50px;
+      color: var(--gray-color);
+      margin-bottom: 15px;
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .comment-avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .comment-content {
+      flex: 1;
+    }
+
+    .comment-author {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .comment-text {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .comment-actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--gray-color);
+    }
+
+    .comment-action {
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .comment-action:hover {
+      color: var(--primary-color);
+    }
+
+    .search-result-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+    }
+
+    .search-result-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .search-result-info {
+      flex: 1;
+    }
+
+    .search-result-username {
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .search-result-name {
+      font-size: 12px;
+      color: var(--gray-color);
+    }
+
+    .notification-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .notification-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .notification-content {
+      flex: 1;
+    }
+
+    .notification-text {
+      margin-bottom: 5px;
+      line-height: 1.4;
+    }
+
+    .notification-time {
+      font-size: 12px;
+      color: var(--gray-color);
+    }
+
+    .notification-action {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 15px;
+      padding: 5px 15px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray-color);
+    }
+
+    .empty-state i {
+      font-size: 50px;
+      margin-bottom: 15px;
+    }
+
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .loading-spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--primary-color);
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary-color);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 25px;
+      z-index: 3000;
+      animation: slideIn 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    /* أنماط جديدة لنظام التوصية */
+    .recommendation-badge {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: rgba(255, 0, 80, 0.8);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 10;
+    }
+
+    .interest-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .interest-tag {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 5px 10px;
+      border-radius: 15px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .interest-tag:hover {
+      background: var(--primary-color);
+    }
+
+    .recommendation-section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding: 0 10px;
+    }
+
+    .recommendation-reason {
+      font-size: 12px;
+      color: var(--gray-color);
+      margin-top: 5px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      padding: 2px;
+    }
+
+    .video-grid-item {
+      position: relative;
+      aspect-ratio: 9/16;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .video-grid-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-grid-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+    }
+  </style>
+</head>
+<body>
+  <!-- الهيدر المحسّن -->
+  <header class="header">
+    <div class="logo">RamzTik</div>
+    <div class="header-actions">
+      <i class="fas fa-search" id="search-btn"></i>
+      <i class="fas fa-inbox" id="inbox-btn"></i>
+      <i class="fas fa-ellipsis-h" id="more-btn"></i>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="pages-container">
+    <!-- صفحة لك (التوصيات) -->
+    <section id="for-you-page" class="page active">
+      <div class="video-feed" id="video-feed">
+        <!-- سيتم إضافة الفيديوهات ديناميكياً -->
+      </div>
+    </section>
+
+    <!-- صفحة اتابعه -->
+    <section id="following-page" class="page">
+      <div class="following-page">
+        <div class="following-tabs">
+          <div class="following-tab active" data-tab="following">الأشخاص</div>
+          <div class="following-tab" data-tab="videos">الفيديوهات</div>
+        </div>
+        
+        <div class="following-content">
+          <div class="following-list" id="following-list">
+            <!-- سيتم إضافة الأشخاص المتابَعين ديناميكياً -->
+          </div>
+          
+          <div class="video-grid" id="following-videos" style="display: none;">
+            <!-- سيتم إضافة فيديوهات المتابَعين ديناميكياً -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- صفحة رفع الفيديو -->
+    <section id="upload-page" class="page">
+      <div class="upload-form">
+        <h2 style="margin-bottom: 20px; text-align: center;">رفع فيديو جديد</h2>
+        
+        <div class="upload-area" id="upload-area">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <p>اسحب وأفلت فيديو هنا أو انقر للاختيار</p>
+          <input type="file" id="video-file" accept="video/*" style="display: none;">
+        </div>
+        
+        <video id="video-preview" class="upload-preview" controls style="display: none;"></video>
+        
+        <div class="form-group">
+          <input type="text" class="form-input" id="video-caption" placeholder="أضف وصفاً للفيديو...">
+        </div>
+        
+        <div class="form-group">
+          <input type="text" class="form-input" id="video-music" placeholder="أضف موسيقى أو صوت...">
+        </div>
+
+        <div class="form-group">
+          <label style="display: block; margin-bottom: 8px;">اختر التصنيفات:</label>
+          <div class="interest-tags" id="category-tags">
+            <!-- سيتم إضافة التصنيفات ديناميكياً -->
+          </div>
+        </div>
+        
+        <button class="btn btn-primary" id="publish-btn" style="width: 100%;" disabled>نشر الفيديو</button>
+      </div>
+    </section>
+
+    <!-- صفحة الإشعارات -->
+    <section id="notifications-page" class="page">
+      <div class="notifications-list" style="padding: 20px;">
+        <h2 style="margin-bottom: 20px;">الإشعارات</h2>
+        <div id="notifications-container">
+          <!-- سيتم إضافة الإشعارات ديناميكياً -->
+        </div>
+      </div>
+    </section>
+
+    <!-- صفحة المتجر -->
+    <section id="shop-page" class="page">
+      <div class="shop-page">
+        <div class="shop-header">
+          <h2>متجر RamzTik</h2>
+          <p>اكتشف منتجات رائجة من منشئي المحتوى</p>
+        </div>
+        
+        <div class="shop-categories" id="shop-categories">
+          <!-- سيتم إضافة تصنيفات المتجر ديناميكياً -->
+        </div>
+        
+        <div class="products-grid" id="products-grid">
+          <!-- سيتم إضافة المنتجات ديناميكياً -->
+        </div>
+      </div>
+    </section>
+
+    <!-- صفحة الملف الشخصي -->
+    <section id="profile-page" class="page">
+      <div class="profile-header">
+        <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="صورة الملف الشخصي" class="profile-avatar-large">
+        <h2>@المستخدم</h2>
+        <p>مرحباً بك في منصة RamzTik المركزية</p>
+        
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-number" id="videos-count">0</div>
+            <div class="stat-label">فيديوهات</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="followers-count">0</div>
+            <div class="stat-label">متابعون</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" id="following-count">0</div>
+            <div class="stat-label">يتابع</div>
+          </div>
+        </div>
+
+        <div style="margin: 15px 0;">
+          <h3 style="font-size: 16px; margin-bottom: 10px;">اهتماماتك</h3>
+          <div class="interest-tags" id="user-interests">
+            <!-- سيتم إضافة اهتمامات المستخدم ديناميكياً -->
+          </div>
+        </div>
+        
+        <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;">تحرير الملف الشخصي</button>
+      </div>
+      
+      <div class="profile-tabs">
+        <div class="profile-tab active" data-tab="videos">الفيديوهات</div>
+        <div class="profile-tab" data-tab="likes">الإعجابات</div>
+        <div class="profile-tab" data-tab="saved">المحفوظات</div>
+      </div>
+      
+      <div class="profile-content" style="padding: 10px;">
+        <div class="video-grid" id="profile-videos">
+          <!-- سيتم إضافة فيديوهات الملف الشخصي ديناميكياً -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- شريط التنقل السفلي -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-page="for-you-page">
+      <i class="fas fa-home"></i>
+      <span>لك</span>
+    </div>
+    <div class="nav-item" data-page="following-page">
+      <i class="fas fa-user-friends"></i>
+      <span>اتابعه</span>
+    </div>
+    <div class="nav-item" data-page="upload-page">
+      <i class="fas fa-plus-square"></i>
+      <span>رفع</span>
+    </div>
+    <div class="nav-item shop" data-page="shop-page">
+      <i class="fas fa-store"></i>
+      <span>متجر</span>
+    </div>
+    <div class="nav-item" data-page="profile-page">
+      <i class="fas fa-user"></i>
+      <span>حسابي</span>
+    </div>
+  </nav>
+
+  <!-- نافذة البحث -->
+  <div id="search-modal" class="modal">
+    <div class="modal-content slide-in">
+      <div class="modal-header">
+        <h3 class="modal-title">البحث</h3>
+        <button class="close-btn" id="close-search">&times;</button>
+      </div>
+      <div class="form-group">
+        <input type="text" class="form-input" id="search-input" placeholder="ابحث عن فيديوهات، مستخدمين، أو هاشتاقات...">
+      </div>
+      <div class="search-results" id="search-results" style="margin-top: 20px;">
+        <!-- سيتم إضافة نتائج البحث ديناميكياً -->
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة التعليقات -->
+  <div id="comments-modal" class="modal">
+    <div class="modal-content" style="max-width: 500px; height: 70vh;">
+      <div class="modal-header">
+        <h3 class="modal-title">التعليقات</h3>
+        <button class="close-btn" id="close-comments">&times;</button>
+      </div>
+      <div class="comments-list" id="comments-list" style="height: calc(100% - 120px); overflow-y: auto; margin: 15px 0;">
+        <!-- سيتم إضافة التعليقات ديناميكياً -->
+      </div>
+      <div class="comment-input" style="display: flex; gap: 10px;">
+        <input type="text" class="form-input" id="comment-text" placeholder="اكتب تعليقاً...">
+        <button class="btn btn-primary" id="send-comment">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة المشاركة -->
+  <div id="share-modal" class="modal">
+    <div class="modal-content slide-in" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title">مشاركة الفيديو</h3>
+        <button class="close-btn" id="close-share">&times;</button>
+      </div>
+      <div class="share-options" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding: 15px 0;">
+        <div class="share-option" style="text-align: center; cursor: pointer;">
+          <div style="width: 50px; height: 50px; background: #25D366; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;">
+            <i class="fab fa-whatsapp" style="color: white; font-size: 24px;"></i>
+          </div>
+          <span style="font-size: 12px;">واتساب</span>
+        </div>
+        <div class="share-option" style="text-align: center; cursor: pointer;">
+          <div style="width: 50px; height: 50px; background: #1877F2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;">
+            <i class="fab fa-facebook" style="color: white; font-size: 24px;"></i>
+          </div>
+          <span style="font-size: 12px;">فيسبوك</span>
+        </div>
+        <div class="share-option" style="text-align: center; cursor: pointer;">
+          <div style="width: 50px; height: 50px; background: #1DA1F2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;">
+            <i class="fab fa-twitter" style="color: white; font-size: 24px;"></i>
+          </div>
+          <span style="font-size: 12px;">تويتر</span>
+        </div>
+        <div class="share-option" style="text-align: center; cursor: pointer;">
+          <div style="width: 50px; height: 50px; background: #E1306C; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;">
+            <i class="fab fa-instagram" style="color: white; font-size: 24px;"></i>
+          </div>
+          <span style="font-size: 12px;">انستغرام</span>
+        </div>
+        <div class="share-option" style="text-align: center; cursor: pointer;">
+          <div style="width: 50px; height: 50px; background: #0088CC; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;">
+            <i class="fab fa-telegram" style="color: white; font-size: 24px;"></i>
+          </div>
+          <span style="font-size: 12px;">تيليجرام</span>
+        </div>
+        <div class="share-option" style="text-align: center; cursor: pointer;">
+          <div style="width: 50px; height: 50px; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;">
+            <i class="fas fa-link" style="color: white; font-size: 24px;"></i>
+          </div>
+          <span style="font-size: 12px;">نسخ الرابط</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // بيانات التطبيق
+    const appData = {
+      currentUser: {
+        id: 1,
+        username: "@المستخدم",
+        avatar: "https://randomuser.me/api/portraits/men/1.jpg",
+        followers: 1250,
+        following: 350,
+        videos: 15,
+        interests: ["كوميديا", "رياضة", "موسيقى", "سفر"],
+        watchHistory: [],
+        engagementScore: 0
+      },
+      videos: [
+        {
+          id: 1,
+          username: "@مستخدم_1",
+          avatar: "https://randomuser.me/api/portraits/women/2.jpg",
+          videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-portrait-of-a-woman-in-a-pool-1259.mp4",
+          caption: "تجربة رائعة في أحواض السباحة 🏊‍♀️",
+          music: "الصوت الأصلي - مستخدم_1",
+          likes: 15200,
+          comments: 230,
+          shares: 50,
+          timestamp: "2 ساعة",
+          categories: ["سفر", "ترفيه"],
+          tags: ["سباحة", "صيف", "ماء"],
+          commentsList: [
+            { id: 1, username: "@مستخدم_2", avatar: "https://randomuser.me/api/portraits/men/3.jpg", text: "واو! هذا رائع 👏", likes: 15, timestamp: "1 ساعة" },
+            { id: 2, username: "@مستخدم_3", avatar: "https://randomuser.me/api/portraits/women/4.jpg", text: "أحببت الفيديو كثيراً ❤️", likes: 8, timestamp: "45 دقيقة" }
+          ]
+        },
+        {
+          id: 2,
+          username: "@مستخدم_2",
+          avatar: "https://randomuser.me/api/portraits/men/3.jpg",
+          videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-a-girl-blowing-a-bubble-gum-at-an-amusement-park-1226.mp4",
+          caption: "تحدي مضغ العلكة في مدينة الملاهي! 🎡",
+          music: "أغنية مشهورة - فنان",
+          likes: 8500,
+          comments: 120,
+          shares: 30,
+          timestamp: "5 ساعة",
+          categories: ["كوميديا", "تحدي"],
+          tags: ["مدينة ملاهي", "علكة", "ضحك"],
+          commentsList: [
+            { id: 1, username: "@مستخدم_1", avatar: "https://randomuser.me/api/portraits/women/2.jpg", text: "هذا مضحك جداً 😂", likes: 22, timestamp: "3 ساعة" }
+          ]
+        },
+        {
+          id: 3,
+          username: "@مستخدم_3",
+          avatar: "https://randomuser.me/api/portraits/women/4.jpg",
+          videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-tree-with-yellow-flowers-1173.mp4",
+          caption: "جمال الطبيعة في فصل الربيع 🌸",
+          music: "موسيقى هادئة - فنان",
+          likes: 12300,
+          comments: 180,
+          shares: 45,
+          timestamp: "1 يوم",
+          categories: ["طبيعة", "استرخاء"],
+          tags: ["زهور", "ربيع", "جمال"],
+          commentsList: [
+            { id: 1, username: "@مستخدم_2", avatar: "https://randomuser.me/api/portraits/men/3.jpg", text: "الطبيعة جميلة جداً 🌿", likes: 12, timestamp: "18 ساعة" },
+            { id: 2, username: "@مستخدم_1", avatar: "https://randomuser.me/api/portraits/women/2.jpg", text: "أين التقطت هذه الصورة؟", likes: 5, timestamp: "15 ساعة" }
+          ]
+        },
+        {
+          id: 4,
+          username: "@مستخدم_4",
+          avatar: "https://randomuser.me/api/portraits/men/5.jpg",
+          videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-young-man-skateboarding-in-a-parking-garage-34560.mp4",
+          caption: "حركات تزلج جديدة في الكراج 🛹",
+          music: "موسيقى إلكترونية - فنان",
+          likes: 9800,
+          comments: 95,
+          shares: 25,
+          timestamp: "3 ساعات",
+          categories: ["رياضة", "مغامرة"],
+          tags: ["تزلج", "حركات", "رياضة"],
+          commentsList: []
+        },
+        {
+          id: 5,
+          username: "@مستخدم_5",
+          avatar: "https://randomuser.me/api/portraits/women/6.jpg",
+          videoUrl: "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-woman-playing-a-keyboard-5328.mp4",
+          caption: "عزف مقطوعة موسيقية جديدة 🎹",
+          music: "موسيقى كلاسيكية - فنان",
+          likes: 11200,
+          comments: 150,
+          shares: 40,
+          timestamp: "8 ساعات",
+          categories: ["موسيقى", "فن"],
+          tags: ["بيانو", "عزف", "موسيقى"],
+          commentsList: []
+        }
+      ],
+      users: [
+        { id: 1, username: "@مستخدم_1", name: "مستخدم واحد", avatar: "https://randomuser.me/api/portraits/women/2.jpg", followers: 54200, verified: true, interests: ["سفر", "ترفيه"] },
+        { id: 2, username: "@مستخدم_2", name: "مستخدم اثنان", avatar: "https://randomuser.me/api/portraits/men/3.jpg", followers: 32100, verified: false, interests: ["كوميديا", "تحدي"] },
+        { id: 3, username: "@مستخدم_3", name: "مستخدم ثلاثة", avatar: "https://randomuser.me/api/portraits/women/4.jpg", followers: 18700, verified: true, interests: ["طبيعة", "استرخاء"] },
+        { id: 4, username: "@مستخدم_4", name: "مستخدم أربعة", avatar: "https://randomuser.me/api/portraits/men/5.jpg", followers: 25400, verified: false, interests: ["رياضة", "مغامرة"] },
+        { id: 5, username: "@مستخدم_5", name: "مستخدم خمسة", avatar: "https://randomuser.me/api/portraits/women/6.jpg", followers: 19800, verified: true, interests: ["موسيقى", "فن"] },
+        { id: 6, username: "@المستخدم", name: "المستخدم الحالي", avatar: "https://randomuser.me/api/portraits/men/1.jpg", followers: 1250, verified: false, interests: ["كوميديا", "رياضة", "موسيقى", "سفر"] }
+      ],
+      notifications: [
+        { id: 1, type: "like", username: "@مستخدم_2", avatar: "https://randomuser.me/api/portraits/men/3.jpg", text: "أعجب بفيديوك", timestamp: "5 دقائق", read: false },
+        { id: 2, type: "follow", username: "@مستخدم_3", avatar: "https://randomuser.me/api/portraits/women/4.jpg", text: "بدأ متابعتك", timestamp: "1 ساعة", read: false },
+        { id: 3, type: "comment", username: "@مستخدم_1", avatar: "https://randomuser.me/api/portraits/women/2.jpg", text: "علق على فيديوك", timestamp: "3 ساعات", read: true }
+      ],
+      products: [
+        { id: 1, name: "سماعات لاسلكية", price: "199 ر.س", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400", category: "إلكترونيات", rating: 4.5, creator: "@مستخدم_1" },
+        { id: 2, name: "قبعة رياضية", price: "89 ر.س", image: "https://images.unsplash.com/photo-1521369909029-2afed882baee?w=400", category: "موضة", rating: 4.2, creator: "@مستخدم_2" },
+        { id: 3, name: "كتاب تطوير الذات", price: "75 ر.س", image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400", category: "كتب", rating: 4.7, creator: "@مستخدم_3" },
+        { id: 4, name: "حقيبة ظهر", price: "149 ر.س", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400", category: "موضة", rating: 4.3, creator: "@مستخدم_4" },
+        { id: 5, name: "ساعة ذكية", price: "399 ر.س", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400", category: "إلكترونيات", rating: 4.8, creator: "@مستخدم_5" },
+        { id: 6, name: "قهوة محمصة", price: "55 ر.س", image: "https://images.unsplash.com/photo-1587734195503-904fca47e0e9?w=400", category: "طعام", rating: 4.6, creator: "@مستخدم_1" }
+      ],
+      shopCategories: ["جميع المنتجات", "إلكترونيات", "موضة", "كتب", "طعام", "رياضة", "جمال"],
+      likedVideos: new Set([1]),
+      followedUsers: new Set(["@مستخدم_1", "@مستخدم_3"]),
+      savedVideos: new Set([3]),
+      videoCategories: ["كوميديا", "رياضة", "موسيقى", "سفر", "طعام", "تعليم", "تكنولوجيا", "ترفيه", "فن", "طبيعة", "استرخاء", "تحدي", "مغامرة"]
+    };
+
+    // نظام التوصية
+    const RecommendationEngine = {
+      // تحليل سلوك المستخدم
+      analyzeUserBehavior: function() {
+        const userInterests = {};
+        
+        // تحليل الفيديوهات المعجبة بها
+        appData.likedVideos.forEach(videoId => {
+          const video = appData.videos.find(v => v.id === videoId);
+          if (video && video.categories) {
+            video.categories.forEach(category => {
+              userInterests[category] = (userInterests[category] || 0) + 2;
+            });
+            
+            video.tags.forEach(tag => {
+              userInterests[tag] = (userInterests[tag] || 0) + 1;
+            });
+          }
+        });
+        
+        // تحليل الفيديوهات المحفوظة
+        appData.savedVideos.forEach(videoId => {
+          const video = appData.videos.find(v => v.id === videoId);
+          if (video && video.categories) {
+            video.categories.forEach(category => {
+              userInterests[category] = (userInterests[category] || 0) + 3;
+            });
+          }
+        });
+        
+        // تحليل المستخدمين المتابَعين
+        appData.followedUsers.forEach(username => {
+          const user = appData.users.find(u => u.username === username);
+          if (user && user.interests) {
+            user.interests.forEach(interest => {
+              userInterests[interest] = (userInterests[interest] || 0) + 1;
+            });
+          }
+        });
+        
+        // تحليل سجل المشاهدة
+        appData.currentUser.watchHistory.forEach(watch => {
+          if (watch.categories) {
+            watch.categories.forEach(category => {
+              userInterests[category] = (userInterests[category] || 0) + 0.5;
+            });
+          }
+        });
+        
+        return userInterests;
+      },
+      
+      // حساب نقاط التوصية للفيديو
+      calculateVideoScore: function(video, userInterests) {
+        let score = 0;
+        
+        // نقاط بناءً على التصنيفات
+        if (video.categories) {
+          video.categories.forEach(category => {
+            score += userInterests[category] || 0;
+          });
+        }
+        
+        // نقاط بناءً على الوسوم
+        if (video.tags) {
+          video.tags.forEach(tag => {
+            score += (userInterests[tag] || 0) * 0.5;
+          });
+        }
+        
+        // نقاط إضافية للمستخدمين المتابَعين
+        if (appData.followedUsers.has(video.username)) {
+          score += 5;
+        }
+        
+        // نقاط بناءً على الشعبية (مع تعديل حسب التفضيلات)
+        const popularityScore = (video.likes / 1000) + (video.comments / 100) + (video.shares / 50);
+        score += popularityScore * 0.1;
+        
+        // نقاط عشوائية لتنويع المحتوى
+        score += Math.random() * 2;
+        
+        return score;
+      },
+      
+      // توليد توصيات مخصصة
+      generateRecommendations: function(count = 10) {
+        const userInterests = this.analyzeUserBehavior();
+        const videoScores = [];
+        
+        // حساب نقاط لكل فيديو
+        appData.videos.forEach(video => {
+          const score = this.calculateVideoScore(video, userInterests);
+          videoScores.push({
+            video: video,
+            score: score,
+            reasons: this.generateRecommendationReasons(video, userInterests)
+          });
+        });
+        
+        // ترتيب الفيديوهات حسب النقاط
+        videoScores.sort((a, b) => b.score - a.score);
+        
+        // إرجاع أفضل التوصيات
+        return videoScores.slice(0, count);
+      },
+      
+      // توليد أسباب التوصية
+      generateRecommendationReasons: function(video, userInterests) {
+        const reasons = [];
+        
+        // بسبب التصنيفات المشتركة
+        if (video.categories) {
+          video.categories.forEach(category => {
+            if (userInterests[category] && userInterests[category] > 2) {
+              reasons.push(`لأنك مهتم ب${category}`);
+            }
+          });
+        }
+        
+        // بسبب المستخدمين المتابَعين
+        if (appData.followedUsers.has(video.username)) {
+          reasons.push(`لأنك تتابع ${video.username}`);
+        }
+        
+        // بسبب الشعبية
+        if (video.likes > 10000) {
+          reasons.push("فيديو رائج");
+        }
+        
+        // إذا لم تكن هناك أسباب محددة
+        if (reasons.length === 0) {
+          reasons.push("قد يعجبك");
+        }
+        
+        return reasons;
+      },
+      
+      // تحديث اهتمامات المستخدم بناءً على السلوك
+      updateUserInterests: function() {
+        const userInterests = this.analyzeUserBehavior();
+        const topInterests = Object.entries(userInterests)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(entry => entry[0]);
+        
+        appData.currentUser.interests = topInterests;
+        this.updateUserInterestDisplay();
+      },
+      
+      // تحديث عرض اهتمامات المستخدم
+      updateUserInterestDisplay: function() {
+        const interestsContainer = document.getElementById('user-interests');
+        if (interestsContainer) {
+          interestsContainer.innerHTML = '';
+          
+          appData.currentUser.interests.forEach(interest => {
+            const interestElement = document.createElement('div');
+            interestElement.className = 'interest-tag';
+            interestElement.textContent = interest;
+            interestsContainer.appendChild(interestElement);
+          });
+        }
+      },
+      
+      // تسجيل مشاهدة فيديو
+      recordVideoView: function(videoId) {
+        const video = appData.videos.find(v => v.id === videoId);
+        if (video) {
+          // تجنب التكرار
+          const existingIndex = appData.currentUser.watchHistory.findIndex(w => w.id === videoId);
+          if (existingIndex !== -1) {
+            appData.currentUser.watchHistory.splice(existingIndex, 1);
+          }
+          
+          // إضافة إلى سجل المشاهدة
+          appData.currentUser.watchHistory.unshift({
+            id: videoId,
+            timestamp: new Date().toISOString(),
+            categories: video.categories || [],
+            tags: video.tags || []
+          });
+          
+          // الاحتفاظ بأحدث 50 مشاهدة فقط
+          if (appData.currentUser.watchHistory.length > 50) {
+            appData.currentUser.watchHistory = appData.currentUser.watchHistory.slice(0, 50);
+          }
+          
+          // زيادة درجة المشاركة
+          appData.currentUser.engagementScore += 1;
+          
+          // تحديث الاهتمامات
+          this.updateUserInterests();
+        }
+      }
+    };
+
+    // متغيرات التطبيق
+    let currentVideoId = null;
+    let uploadedVideo = null;
+
+    // تهيئة التطبيق
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeApp();
+      setupEventListeners();
+      renderForYouVideos();
+      renderFollowingPage();
+      renderShopPage();
+      renderNotifications();
+      updateProfileStats();
+      setupCategories();
+    });
+
+    // تهيئة التطبيق
+    function initializeApp() {
+      // تحديث إحصائيات الملف الشخصي
+      document.getElementById('videos-count').textContent = appData.currentUser.videos;
+      document.getElementById('followers-count').textContent = formatNumber(appData.currentUser.followers);
+      document.getElementById('following-count').textContent = formatNumber(appData.currentUser.following);
+      
+      // تحديث اهتمامات المستخدم
+      RecommendationEngine.updateUserInterests();
+    }
+
+    // إعداد التصنيفات
+    function setupCategories() {
+      const categoriesContainer = document.getElementById('category-tags');
+      if (categoriesContainer) {
+        categoriesContainer.innerHTML = '';
+        
+        appData.videoCategories.forEach(category => {
+          const categoryElement = document.createElement('div');
+          categoryElement.className = 'interest-tag';
+          categoryElement.textContent = category;
+          categoryElement.addEventListener('click', function() {
+            this.classList.toggle('active');
+            if (this.classList.contains('active')) {
+              this.style.background = 'var(--primary-color)';
+            } else {
+              this.style.background = 'rgba(255, 255, 255, 0.1)';
+            }
+          });
+          categoriesContainer.appendChild(categoryElement);
+        });
+      }
+    }
+
+    // إعداد مستمعي الأحداث
+    function setupEventListeners() {
+      // التنقل بين الصفحات
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+          const pageId = this.getAttribute('data-page');
+          switchPage(pageId);
+          
+          // تحديث حالة العناصر النشطة
+          document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+          this.classList.add('active');
+        });
+      });
+
+      // أزرار الهيدر
+      document.getElementById('search-btn').addEventListener('click', () => {
+        document.getElementById('search-modal').classList.add('active');
+        document.getElementById('search-input').focus();
+      });
+
+      document.getElementById('close-search').addEventListener('click', () => {
+        document.getElementById('search-modal').classList.remove('active');
+      });
+
+      document.getElementById('close-comments').addEventListener('click', () => {
+        document.getElementById('comments-modal').classList.remove('active');
+      });
+
+      document.getElementById('close-share').addEventListener('click', () => {
+        document.getElementById('share-modal').classList.remove('active');
+      });
+
+      // البحث
+      document.getElementById('search-input').addEventListener('input', function() {
+        performSearch(this.value);
+      });
+
+      // رفع الفيديو
+      document.getElementById('upload-area').addEventListener('click', function() {
+        document.getElementById('video-file').click();
+      });
+
+      document.getElementById('video-file').addEventListener('change', function(e) {
+        handleVideoUpload(e);
+      });
+
+      document.getElementById('publish-btn').addEventListener('click', function() {
+        publishVideo();
+      });
+
+      // التعليقات
+      document.getElementById('send-comment').addEventListener('click', function() {
+        addComment();
+      });
+
+      document.getElementById('comment-text').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          addComment();
+        }
+      });
+
+      // تبويبات الملف الشخصي
+      document.querySelectorAll('.profile-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          const tabType = this.getAttribute('data-tab');
+          switchProfileTab(tabType);
+          
+          document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+          this.classList.add('active');
+        });
+      });
+
+      // تبويبات صفحة المتابَعين
+      document.querySelectorAll('.following-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          const tabType = this.getAttribute('data-tab');
+          switchFollowingTab(tabType);
+          
+          document.querySelectorAll('.following-tab').forEach(t => t.classList.remove('active'));
+          this.classList.add('active');
+        });
+      });
+    }
+
+    // تحويل الأرقام إلى صيغة مختصرة (K, M)
+    function formatNumber(num) {
+      if (num >= 1000000) {
+        return (num / 1000000).toFixed(1) + 'M';
+      }
+      if (num >= 1000) {
+        return (num / 1000).toFixed(1) + 'K';
+      }
+      return num;
+    }
+
+    // تبديل الصفحات
+    function switchPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    // تبديل تبويبات الملف الشخصي
+    function switchProfileTab(tabType) {
+      const profileVideos = document.getElementById('profile-videos');
+      profileVideos.innerHTML = '';
+
+      if (tabType === 'videos') {
+        // عرض فيديوهات المستخدم
+        const userVideos = appData.videos.filter(video => video.username === appData.currentUser.username);
+        renderVideoGrid(profileVideos, userVideos);
+      } else if (tabType === 'likes') {
+        // عرض الفيديوهات المعجبة بها
+        const likedVideos = appData.videos.filter(video => appData.likedVideos.has(video.id));
+        renderVideoGrid(profileVideos, likedVideos);
+      } else if (tabType === 'saved') {
+        // عرض الفيديوهات المحفوظة
+        const savedVideos = appData.videos.filter(video => appData.savedVideos.has(video.id));
+        renderVideoGrid(profileVideos, savedVideos);
+      }
+    }
+
+    // تبديل تبويبات صفحة المتابَعين
+    function switchFollowingTab(tabType) {
+      const followingList = document.getElementById('following-list');
+      const followingVideos = document.getElementById('following-videos');
+      
+      if (tabType === 'following') {
+        followingList.style.display = 'block';
+        followingVideos.style.display = 'none';
+        renderFollowingList();
+      } else if (tabType === 'videos') {
+        followingList.style.display = 'none';
+        followingVideos.style.display = 'grid';
+        renderFollowingVideos();
+      }
+    }
+
+    // عرض شبكة الفيديوهات
+    function renderVideoGrid(container, videos) {
+      if (videos.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <i class="fas fa-video-slash"></i>
+            <p>لا توجد فيديوهات</p>
+          </div>
+        `;
+        return;
+      }
+
+      videos.forEach(video => {
+        const videoElement = document.createElement('div');
+        videoElement.className = 'video-grid-item';
+        videoElement.innerHTML = `
+          <video loop muted playsinline>
+            <source src="${video.videoUrl}" type="video/mp4">
+          </video>
+          <div class="video-grid-overlay">
+            <div class="username">${video.username}</div>
+          </div>
+        `;
+        container.appendChild(videoElement);
+
+        // تشغيل الفيديو عند المرور عليه
+        videoElement.addEventListener('mouseenter', function() {
+          this.querySelector('video').play();
+        });
+
+        videoElement.addEventListener('mouseleave', function() {
+          this.querySelector('video').pause();
+        });
+
+        videoElement.addEventListener('click', function() {
+          switchPage('for-you-page');
+          document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+          document.querySelector('[data-page="for-you-page"]').classList.add('active');
+        });
+      });
+    }
+
+    // عرض الفيديوهات في صفحة "لك"
+    function renderForYouVideos() {
+      const videoFeed = document.getElementById('video-feed');
+      videoFeed.innerHTML = '';
+
+      // الحصول على التوصيات
+      const recommendations = RecommendationEngine.generateRecommendations(10);
+      
+      recommendations.forEach((rec, index) => {
+        const video = rec.video;
+        const isLiked = appData.likedVideos.has(video.id);
+        const isFollowing = appData.followedUsers.has(video.username);
+        const isSaved = appData.savedVideos.has(video.id);
+
+        const videoElement = document.createElement('div');
+        videoElement.className = 'video-item';
+        videoElement.innerHTML = `
+          <div class="progress-container">
+            <div class="progress-bar"></div>
+          </div>
+          ${index < 3 ? '<div class="recommendation-badge">مُوصى به</div>' : ''}
+          <video class="video-player" loop playsinline>
+            <source src="${video.videoUrl}" type="video/mp4">
+            متصفحك لا يدعم تشغيل الفيديو
+          </video>
+          <div class="video-overlay">
+            <div class="video-info">
+              <div class="username">${video.username}</div>
+              <div class="video-caption">${video.caption}</div>
+              <div class="video-music">
+                <i class="fas fa-music"></i>
+                ${video.music}
+              </div>
+              <div class="interest-tags">
+                ${video.categories ? video.categories.map(cat => `<span class="interest-tag">${cat}</span>`).join('') : ''}
+              </div>
+              ${rec.reasons.length > 0 ? `
+                <div class="recommendation-reason">
+                  ${rec.reasons[0]}
+                </div>
+              ` : ''}
+            </div>
+            <div class="interaction-sidebar">
+              <div class="interaction-btn profile-btn">
+                <img src="${video.avatar}" alt="صورة المستخدم" class="profile-avatar">
+              </div>
+              <div class="interaction-btn like-btn" data-video-id="${video.id}">
+                <i class="${isLiked ? 'fas' : 'far'} fa-heart" style="${isLiked ? 'color: #ff0050;' : ''}"></i>
+                <span>${formatNumber(video.likes)}</span>
+              </div>
+              <div class="interaction-btn comment-btn" data-video-id="${video.id}">
+                <i class="far fa-comment"></i>
+                <span>${formatNumber(video.comments)}</span>
+              </div>
+              <div class="interaction-btn share-btn" data-video-id="${video.id}">
+                <i class="far fa-share-square"></i>
+                <span>${formatNumber(video.shares)}</span>
+              </div>
+              <div class="interaction-btn save-btn" data-video-id="${video.id}">
+                <i class="${isSaved ? 'fas' : 'far'} fa-bookmark" style="${isSaved ? 'color: #00f2ea;' : ''}"></i>
+                <span>${isSaved ? 'محفوظ' : 'حفظ'}</span>
+              </div>
+              <div class="interaction-btn follow-btn" data-username="${video.username}">
+                <i class="fas ${isFollowing ? 'fa-user-check' : 'fa-user-plus'}" style="${isFollowing ? 'color: #00f2ea;' : ''}"></i>
+                <span>${isFollowing ? 'متابَع' : 'متابعة'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        videoFeed.appendChild(videoElement);
+
+        // إعداد تفاعلات الفيديو
+        setupVideoInteractions(videoElement, video);
+      });
+
+      // إعداد مراقبة التمرير لتشغيل الفيديوهات
+      setupVideoObserver();
+    }
+
+    // عرض صفحة المتابَعين
+    function renderFollowingPage() {
+      renderFollowingList();
+    }
+
+    // عرض قائمة المتابَعين
+    function renderFollowingList() {
+      const followingList = document.getElementById('following-list');
+      followingList.innerHTML = '';
+
+      if (appData.followedUsers.size === 0) {
+        followingList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-user-friends"></i>
+            <p>لا تتابع أي مستخدمين بعد</p>
+            <p style="font-size: 14px; margin-top: 10px;">ابدأ بمتابعة المستخدمين لمشاهدة فيديوهاتهم هنا</p>
+          </div>
+        `;
+        return;
+      }
+
+      appData.followedUsers.forEach(username => {
+        const user = appData.users.find(u => u.username === username);
+        if (user) {
+          const followingItem = document.createElement('div');
+          followingItem.className = 'following-item';
+          followingItem.innerHTML = `
+            <img src="${user.avatar}" alt="صورة المستخدم" class="following-avatar">
+            <div class="following-info">
+              <div class="following-username">${user.username} ${user.verified ? '<i class="fas fa-check-circle" style="color: var(--primary-color);"></i>' : ''}</div>
+              <div class="following-name">${user.name}</div>
+              <div class="following-stats">
+                <div class="following-stat">${formatNumber(user.followers)} متابع</div>
+              </div>
+            </div>
+            <button class="unfollow-btn" data-username="${user.username}">إلغاء المتابعة</button>
+          `;
+          followingList.appendChild(followingItem);
+
+          // إضافة حدث إلغاء المتابعة
+          const unfollowBtn = followingItem.querySelector('.unfollow-btn');
+          unfollowBtn.addEventListener('click', function() {
+            const username = this.getAttribute('data-username');
+            appData.followedUsers.delete(username);
+            renderFollowingList();
+            renderForYouVideos();
+            showToast(`تم إلغاء متابعة ${username}`);
+          });
+        }
+      });
+    }
+
+    // عرض فيديوهات المتابَعين
+    function renderFollowingVideos() {
+      const followingVideos = document.getElementById('following-videos');
+      followingVideos.innerHTML = '';
+
+      const followingVideosList = appData.videos.filter(video => 
+        appData.followedUsers.has(video.username)
+      );
+
+      if (followingVideosList.length === 0) {
+        followingVideos.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <i class="fas fa-video-slash"></i>
+            <p>لا توجد فيديوهات من المتابَعين</p>
+          </div>
+        `;
+        return;
+      }
+
+      renderVideoGrid(followingVideos, followingVideosList);
+    }
+
+    // عرض صفحة المتجر
+    function renderShopPage() {
+      renderShopCategories();
+      renderProducts();
+    }
+
+    // عرض تصنيفات المتجر
+    function renderShopCategories() {
+      const categoriesContainer = document.getElementById('shop-categories');
+      categoriesContainer.innerHTML = '';
+
+      appData.shopCategories.forEach(category => {
+        const categoryElement = document.createElement('div');
+        categoryElement.className = 'shop-category';
+        categoryElement.textContent = category;
+        categoryElement.addEventListener('click', function() {
+          document.querySelectorAll('.shop-category').forEach(cat => cat.classList.remove('active'));
+          this.classList.add('active');
+          filterProducts(category);
+        });
+        
+        if (category === "جميع المنتجات") {
+          categoryElement.classList.add('active');
+        }
+        
+        categoriesContainer.appendChild(categoryElement);
+      });
+    }
+
+    // عرض المنتجات
+    function renderProducts(category = "جميع المنتجات") {
+      const productsGrid = document.getElementById('products-grid');
+      productsGrid.innerHTML = '';
+
+      let filteredProducts = appData.products;
+      if (category !== "جميع المنتجات") {
+        filteredProducts = appData.products.filter(product => product.category === category);
+      }
+
+      if (filteredProducts.length === 0) {
+        productsGrid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <i class="fas fa-box-open"></i>
+            <p>لا توجد منتجات في هذا التصنيف</p>
+          </div>
+        `;
+        return;
+      }
+
+      filteredProducts.forEach(product => {
+        const productElement = document.createElement('div');
+        productElement.className = 'product-card';
+        productElement.innerHTML = `
+          <img src="${product.image}" alt="${product.name}" class="product-image">
+          <div class="product-info">
+            <div class="product-name">${product.name}</div>
+            <div class="product-price">${product.price}</div>
+            <div class="product-actions">
+              <div class="product-rating">
+                <i class="fas fa-star"></i>
+                <span>${product.rating}</span>
+              </div>
+              <button class="btn btn-shop" style="padding: 6px 12px; font-size: 12px;">شراء</button>
+            </div>
+            <div style="font-size: 11px; color: var(--gray-color); margin-top: 5px;">بواسطة ${product.creator}</div>
+          </div>
+        `;
+        productsGrid.appendChild(productElement);
+
+        // إضافة حدث الشراء
+        const buyBtn = productElement.querySelector('.btn-shop');
+        buyBtn.addEventListener('click', function() {
+          showToast(`تمت إضافة ${product.name} إلى سلة التسوق`);
+        });
+      });
+    }
+
+    // تصفية المنتجات حسب التصنيف
+    function filterProducts(category) {
+      renderProducts(category);
+    }
+
+    // عرض الإشعارات
+    function renderNotifications() {
+      const container = document.getElementById('notifications-container');
+      container.innerHTML = '';
+
+      if (appData.notifications.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="far fa-bell"></i>
+            <p>لا توجد إشعارات</p>
+          </div>
+        `;
+        return;
+      }
+
+      appData.notifications.forEach(notification => {
+        const notificationElement = document.createElement('div');
+        notificationElement.className = 'notification-item';
+        notificationElement.innerHTML = `
+          <img src="${notification.avatar}" alt="صورة المستخدم" class="notification-avatar">
+          <div class="notification-content">
+            <div class="notification-text">
+              <strong>${notification.username}</strong> ${notification.text}
+            </div>
+            <div class="notification-time">${notification.timestamp}</div>
+          </div>
+          ${!notification.read ? '<button class="notification-action">متابعة</button>' : ''}
+        `;
+        container.appendChild(notificationElement);
+      });
+    }
+
+    // إعداد تفاعلات الفيديو
+    function setupVideoInteractions(videoElement, videoData) {
+      const videoPlayer = videoElement.querySelector('video');
+      const likeBtn = videoElement.querySelector('.like-btn');
+      const followBtn = videoElement.querySelector('.follow-btn');
+      const commentBtn = videoElement.querySelector('.comment-btn');
+      const shareBtn = videoElement.querySelector('.share-btn');
+      const saveBtn = videoElement.querySelector('.save-btn');
+
+      // تفاعل الإعجاب
+      likeBtn.addEventListener('click', function() {
+        const videoId = this.getAttribute('data-video-id');
+        const heartIcon = this.querySelector('i');
+        const likesCount = this.querySelector('span');
+
+        if (appData.likedVideos.has(videoId)) {
+          // إلغاء الإعجاب
+          appData.likedVideos.delete(videoId);
+          heartIcon.classList.remove('fas');
+          heartIcon.classList.add('far');
+          heartIcon.style.color = '';
+          videoData.likes--;
+        } else {
+          // إضافة إعجاب
+          appData.likedVideos.add(videoId);
+          heartIcon.classList.remove('far');
+          heartIcon.classList.add('fas');
+          heartIcon.style.color = '#ff0050';
+          videoData.likes++;
+          this.classList.add('pulse');
+          setTimeout(() => this.classList.remove('pulse'), 500);
+        }
+
+        likesCount.textContent = formatNumber(videoData.likes);
+        
+        // تحديث نظام التوصية
+        RecommendationEngine.updateUserInterests();
+      });
+
+      // تفاعل المتابعة
+      followBtn.addEventListener('click', function() {
+        const username = this.getAttribute('data-username');
+        const followIcon = this.querySelector('i');
+        const followText = this.querySelector('span');
+
+        if (appData.followedUsers.has(username)) {
+          // إلغاء المتابعة
+          appData.followedUsers.delete(username);
+          followIcon.classList.remove('fa-user-check');
+          followIcon.classList.add('fa-user-plus');
+          followIcon.style.color = '';
+          followText.textContent = 'متابعة';
+        } else {
+          // بدء المتابعة
+          appData.followedUsers.add(username);
+          followIcon.classList.remove('fa-user-plus');
+          followIcon.classList.add('fa-user-check');
+          followIcon.style.color = '#00f2ea';
+          followText.textContent = 'متابَع';
+          this.classList.add('pulse');
+          setTimeout(() => this.classList.remove('pulse'), 500);
+        }
+        
+        // تحديث نظام التوصية
+        RecommendationEngine.updateUserInterests();
+      });
+
+      // تفاعل التعليقات
+      commentBtn.addEventListener('click', function() {
+        const videoId = this.getAttribute('data-video-id');
+        currentVideoId = videoId;
+        openCommentsModal(videoId);
+      });
+
+      // تفاعل المشاركة
+      shareBtn.addEventListener('click', function() {
+        const videoId = this.getAttribute('data-video-id');
+        document.getElementById('share-modal').classList.add('active');
+      });
+
+      // تفاعل الحفظ
+      saveBtn.addEventListener('click', function() {
+        const videoId = this.getAttribute('data-video-id');
+        const saveIcon = this.querySelector('i');
+        const saveText = this.querySelector('span');
+
+        if (appData.savedVideos.has(videoId)) {
+          // إلغاء الحفظ
+          appData.savedVideos.delete(videoId);
+          saveIcon.classList.remove('fas');
+          saveIcon.classList.add('far');
+          saveIcon.style.color = '';
+          saveText.textContent = 'حفظ';
+          showToast('تم إزالة الفيديو من المحفوظات');
+        } else {
+          // حفظ الفيديو
+          appData.savedVideos.add(videoId);
+          saveIcon.classList.remove('far');
+          saveIcon.classList.add('fas');
+          saveIcon.style.color = '#00f2ea';
+          saveText.textContent = 'محفوظ';
+          this.classList.add('pulse');
+          setTimeout(() => this.classList.remove('pulse'), 500);
+          showToast('تم حفظ الفيديو في المحفوظات');
+        }
+        
+        // تحديث نظام التوصية
+        RecommendationEngine.updateUserInterests();
+      });
+
+      // التحكم بتقدم الفيديو
+      videoPlayer.addEventListener('timeupdate', function() {
+        const progress = (this.currentTime / this.duration) * 100;
+        videoElement.querySelector('.progress-bar').style.width = `${progress}%`;
+      });
+
+      // إعادة تعيين الفيديو عند الانتهاء
+      videoPlayer.addEventListener('ended', function() {
+        this.currentTime = 0;
+        this.play();
+      });
+
+      // تسجيل مشاهدة الفيديو
+      videoPlayer.addEventListener('play', function() {
+        const videoId = videoData.id;
+        RecommendationEngine.recordVideoView(videoId);
+      });
+    }
+
+    // إعداد مراقبة الفيديوهات للتشغيل التلقائي
+    function setupVideoObserver() {
+      const videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target.querySelector('video');
+          if (entry.isIntersecting) {
+            video.play();
+          } else {
+            video.pause();
+          }
+        });
+      }, { threshold: 0.7 });
+
+      document.querySelectorAll('.video-item').forEach(item => {
+        videoObserver.observe(item);
+      });
+    }
+
+    // فتح نافذة التعليقات
+    function openCommentsModal(videoId) {
+      const video = appData.videos.find(v => v.id == videoId);
+      if (!video) return;
+
+      const commentsList = document.getElementById('comments-list');
+      commentsList.innerHTML = '';
+
+      if (video.commentsList.length === 0) {
+        commentsList.innerHTML = `
+          <div class="empty-state">
+            <i class="far fa-comment"></i>
+            <p>لا توجد تعليقات بعد</p>
+            <p style="font-size: 14px; margin-top: 10px;">كن أول من يعلق</p>
+          </div>
+        `;
+      } else {
+        video.commentsList.forEach(comment => {
+          const commentElement = document.createElement('div');
+          commentElement.className = 'comment-item';
+          commentElement.innerHTML = `
+            <img src="${comment.avatar}" alt="صورة المستخدم" class="comment-avatar">
+            <div class="comment-content">
+              <div class="comment-author">${comment.username}</div>
+              <div class="comment-text">${comment.text}</div>
+              <div class="comment-actions">
+                <span class="comment-action">${comment.timestamp}</span>
+                <span class="comment-action"><i class="far fa-heart"></i> ${comment.likes}</span>
+                <span class="comment-action">رد</span>
+              </div>
+            </div>
+          `;
+          commentsList.appendChild(commentElement);
+        });
+      }
+
+      document.getElementById('comments-modal').classList.add('active');
+      document.getElementById('comment-text').focus();
+    }
+
+    // إضافة تعليق جديد
+    function addComment() {
+      const commentText = document.getElementById('comment-text').value.trim();
+      if (!commentText || !currentVideoId) return;
+
+      const video = appData.videos.find(v => v.id == currentVideoId);
+      if (!video) return;
+
+      const newComment = {
+        id: Date.now(),
+        username: appData.currentUser.username,
+        avatar: appData.currentUser.avatar,
+        text: commentText,
+        likes: 0,
+        timestamp: "الآن"
+      };
+
+      video.commentsList.unshift(newComment);
+      video.comments++;
+
+      // تحديث العرض
+      openCommentsModal(currentVideoId);
+      document.getElementById('comment-text').value = '';
+
+      // تحديث عداد التعليقات في الفيديو
+      const commentBtn = document.querySelector(`.comment-btn[data-video-id="${currentVideoId}"]`);
+      if (commentBtn) {
+        commentBtn.querySelector('span').textContent = formatNumber(video.comments);
+      }
+
+      showToast('تم إضافة تعليقك');
+    }
+
+    // البحث
+    function performSearch(query) {
+      const resultsContainer = document.getElementById('search-results');
+      resultsContainer.innerHTML = '';
+
+      if (!query.trim()) {
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <p>اكتب للبحث عن فيديوهات أو مستخدمين</p>
+          </div>
+        `;
+        return;
+      }
+
+      // البحث في المستخدمين
+      const userResults = appData.users.filter(user => 
+        user.username.toLowerCase().includes(query.toLowerCase()) || 
+        user.name.toLowerCase().includes(query.toLowerCase())
+      );
+
+      // البحث في الفيديوهات
+      const videoResults = appData.videos.filter(video => 
+        video.caption.toLowerCase().includes(query.toLowerCase()) ||
+        video.music.toLowerCase().includes(query.toLowerCase()) ||
+        (video.categories && video.categories.some(cat => cat.toLowerCase().includes(query.toLowerCase()))) ||
+        (video.tags && video.tags.some(tag => tag.toLowerCase().includes(query.toLowerCase())))
+      );
+
+      if (userResults.length === 0 && videoResults.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <p>لا توجد نتائج للبحث</p>
+          </div>
+        `;
+        return;
+      }
+
+      // عرض نتائج المستخدمين
+      userResults.forEach(user => {
+        const userElement = document.createElement('div');
+        userElement.className = 'search-result-item';
+        userElement.innerHTML = `
+          <img src="${user.avatar}" alt="صورة المستخدم" class="search-result-avatar'>
+          <div class="search-result-info">
+            <div class="search-result-username">${user.username} ${user.verified ? '<i class="fas fa-check-circle" style="color: var(--primary-color);"></i>' : ''}</div>
+            <div class="search-result-name">${user.name}</div>
+          </div>
+        `;
+        resultsContainer.appendChild(userElement);
+      });
+
+      // عرض نتائج الفيديوهات
+      videoResults.forEach(video => {
+        const videoElement = document.createElement('div');
+        videoElement.className = 'search-result-item';
+        videoElement.innerHTML = `
+          <div style="width: 60px; height: 80px; background: #000; border-radius: 5px; overflow: hidden; position: relative;">
+            <video style="width: 100%; height: 100%; object-fit: cover;">
+              <source src="${video.videoUrl}" type="video/mp4">
+            </video>
+            <div style="position: absolute; bottom: 5px; right: 5px; color: white; font-size: 10px; background: rgba(0,0,0,0.7); padding: 2px 5px; border-radius: 3px;">
+              <i class="fas fa-play"></i>
+            </div>
+          </div>
+          <div class="search-result-info">
+            <div class="search-result-username">${video.username}</div>
+            <div class="search-result-name">${video.caption}</div>
+          </div>
+        `;
+        resultsContainer.appendChild(videoElement);
+      });
+    }
+
+    // معالجة رفع الفيديو
+    function handleVideoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const preview = document.getElementById('video-preview');
+      const publishBtn = document.getElementById('publish-btn');
+      
+      // إنشاء رابط مؤقت للفيديو
+      const videoURL = URL.createObjectURL(file);
+      preview.src = videoURL;
+      preview.style.display = 'block';
+      
+      // تمكين زر النشر
+      publishBtn.disabled = false;
+      
+      // حفظ الفيديو المرفوع
+      uploadedVideo = {
+        file: file,
+        url: videoURL
+      };
+      
+      showToast('تم تحميل الفيديو بنجاح');
+    }
+
+    // نشر الفيديو
+    function publishVideo() {
+      if (!uploadedVideo) return;
+
+      const caption = document.getElementById('video-caption').value.trim() || 'فيديو جديد';
+      const music = document.getElementById('video-music').value.trim() || 'الصوت الأصلي';
+
+      // جمع التصنيفات المحددة
+      const selectedCategories = [];
+      document.querySelectorAll('#category-tags .interest-tag.active').forEach(tag => {
+        selectedCategories.push(tag.textContent);
+      });
+
+      // إنشاء فيديو جديد
+      const newVideo = {
+        id: Date.now(),
+        username: appData.currentUser.username,
+        avatar: appData.currentUser.avatar,
+        videoUrl: uploadedVideo.url,
+        caption: caption,
+        music: music,
+        likes: 0,
+        comments: 0,
+        shares: 0,
+        timestamp: "الآن",
+        categories: selectedCategories.length > 0 ? selectedCategories : ["ترفيه"],
+        tags: [],
+        commentsList: []
+      };
+
+      // إضافة الفيديو إلى البيانات
+      appData.videos.unshift(newVideo);
+      appData.currentUser.videos++;
+
+      // إعادة تعيين النموذج
+      document.getElementById('video-caption').value = '';
+      document.getElementById('video-music').value = '';
+      document.getElementById('video-preview').style.display = 'none';
+      document.getElementById('publish-btn').disabled = true;
+      uploadedVideo = null;
+
+      // إعادة تعيين التصنيفات
+      document.querySelectorAll('#category-tags .interest-tag.active').forEach(tag => {
+        tag.classList.remove('active');
+        tag.style.background = 'rgba(255, 255, 255, 0.1)';
+      });
+
+      // تحديث العرض
+      renderForYouVideos();
+      updateProfileStats();
+
+      // الانتقال إلى الصفحة الرئيسية
+      switchPage('for-you-page');
+      document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+      document.querySelector('[data-page="for-you-page"]').classList.add('active');
+
+      showToast('تم نشر الفيديو بنجاح');
+    }
+
+    // تحديث إحصائيات الملف الشخصي
+    function updateProfileStats() {
+      document.getElementById('videos-count').textContent = appData.currentUser.videos;
+      document.getElementById('followers-count').textContent = formatNumber(appData.currentUser.followers);
+      document.getElementById('following-count').textContent = formatNumber(appData.currentUser.following);
+    }
+
+    // عرض رسالة toast
+    function showToast(message) {
+      // إزالة أي toast موجود
+      const existingToast = document.querySelector('.toast');
+      if (existingToast) {
+        existingToast.remove();
+      }
+
+      // إنشاء toast جديد
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      // إزالة Toast بعد 3 ثوان
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
